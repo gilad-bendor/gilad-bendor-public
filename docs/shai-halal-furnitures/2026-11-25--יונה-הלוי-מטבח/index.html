@@ -18,9 +18,16 @@ h2 { margin:32px 0 12px; font-size:.85rem; text-transform:uppercase; letter-spac
 .cell span { display:block; padding:8px 12px; font-size:.9rem; color:var(--muted); }
 .cell:hover { border-color:var(--muted); }
 a { color:inherit; }
-</style></head>
+.model { margin:0 0 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.model model-viewer { display:block; width:100%; height:min(70vh, 620px); background:var(--card); }
+.model figcaption, .hint { padding:8px 12px; margin:0; font-size:.9rem; color:var(--muted); }
+.hint { padding:0 0 8px; }
+</style><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script></head>
 <body><main>
-<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-26 04:04</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
+<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-26 21:23</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
 <h1 dir="auto">יונה הלוי מטבח</h1>
-<h2>Renders · הדמיות</h2><div class="grid"><a class="cell" href="renders/01_overview_s1v1.jpg"><img src="renders/01_overview_s1v1.jpg" alt="01 overview" loading="lazy"><span>01 overview</span></a><a class="cell" href="renders/02_cristaleira_s1v1.jpg"><img src="renders/02_cristaleira_s1v1.jpg" alt="02 cristaleira" loading="lazy"><span>02 cristaleira</span></a><a class="cell" href="renders/03_sink_s1v1.jpg"><img src="renders/03_sink_s1v1.jpg" alt="03 sink" loading="lazy"><span>03 sink</span></a><a class="cell" href="renders/04_kitchen_s1v1.jpg"><img src="renders/04_kitchen_s1v1.jpg" alt="04 kitchen" loading="lazy"><span>04 kitchen</span></a><a class="cell" href="renders/05_cutaway_s1v1.jpg"><img src="renders/05_cutaway_s1v1.jpg" alt="05 cutaway" loading="lazy"><span>05 cutaway</span></a></div><h2>Sketches · סקיצות</h2><div class="grid"><a class="cell" href="sketch.jpg"><img src="sketch.jpg" alt="sketch" loading="lazy"><span>sketch</span></a></div>
+<h2>3D model · מודל תלת-ממדי</h2><p class="hint">Drag to turn · pinch or scroll to zoom · גררו כדי לסובב · צבטו או גללו להגדלה</p><figure class="model"><model-viewer src="web_s1v1.glb"
+ camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="4000" rotation-per-second="12deg"
+ camera-orbit="151deg 75deg 80%" shadow-intensity="1" exposure="0.95" ar alt="3D model">
+</model-viewer></figure><h2>Renders · הדמיות</h2><div class="grid"><a class="cell" href="renders/01_overview_s1v1.jpg"><img src="renders/01_overview_s1v1.jpg" alt="01 overview" loading="lazy"><span>01 overview</span></a><a class="cell" href="renders/02_cristaleira_s1v1.jpg"><img src="renders/02_cristaleira_s1v1.jpg" alt="02 cristaleira" loading="lazy"><span>02 cristaleira</span></a><a class="cell" href="renders/03_sink_s1v1.jpg"><img src="renders/03_sink_s1v1.jpg" alt="03 sink" loading="lazy"><span>03 sink</span></a><a class="cell" href="renders/04_kitchen_s1v1.jpg"><img src="renders/04_kitchen_s1v1.jpg" alt="04 kitchen" loading="lazy"><span>04 kitchen</span></a><a class="cell" href="renders/05_cutaway_s1v1.jpg"><img src="renders/05_cutaway_s1v1.jpg" alt="05 cutaway" loading="lazy"><span>05 cutaway</span></a></div><h2>Sketches · סקיצות</h2><div class="grid"><a class="cell" href="sketch.jpg"><img src="sketch.jpg" alt="sketch" loading="lazy"><span>sketch</span></a></div>
 </main></body></html>
