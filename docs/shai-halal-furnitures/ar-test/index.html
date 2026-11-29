@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AR test</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script>
+<style>
+:root { --bg:#f6f5f2; --fg:#1d1d1b; --muted:#6b6a66; --card:#fff; --line:#e3e1dc; --bad:#b3261e; --ok:#1e7b34; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151514; --fg:#eeece8; --muted:#9a9893; --card:#1f1f1d; --line:#2e2d2a; --bad:#f2b8b5; --ok:#8fd19e; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:16px 16px 64px; }
+h1 { font-size:1.3rem; margin:0 0 4px; } h2 { font-size:1rem; margin:24px 0 8px; }
+p { margin:6px 0; color:var(--muted); }
+pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px; white-space:pre-wrap; word-break:break-all; font-size:12px; margin:0; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.btn { display:block; padding:12px; background:var(--card); border:1px solid var(--line); border-radius:8px; color:inherit; text-decoration:none; font-size:14px; min-height:44px; }
+.btn b { display:block; }
+model-viewer { width:100%; height:260px; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+.bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); font-weight:600; }
+</style></head>
+<body><main>
+<h1>AR diagnostics</h1>
+<p>Try the buttons in order. After each one, come back here. A button that bounced straight back is marked in the log. When done, screenshot the whole log and send it.</p>
+
+<h2>Log</h2>
+<pre id="log"></pre>
+
+<h2>A · Google app Scene Viewer (what the client page uses)</h2>
+<div class="row" id="sv"></div>
+<h2>B · ARCore Scene Viewer (AR only)</h2>
+<div class="row" id="arcore"></div>
+<h2>C · Chrome WebXR (camera inside the browser)</h2>
+<p>Tap the box icon in the bottom-right corner of each viewer.</p>
+<model-viewer id="mvA" src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" ar ar-modes="webxr" camera-controls alt="Astronaut (Google's sample)"></model-viewer>
+<p>↑ Astronaut (Google's sample) · ↓ The kitchen</p>
+<model-viewer id="mvK" src="kitchen.glb" ar ar-modes="webxr" ar-placement="floor" camera-controls alt="Kitchen"></model-viewer>
+</main>
+<script>
+const log = (s, cls) => { const el = document.getElementById('log'); const line = document.createElement('div'); line.textContent = s; if (cls) line.className = cls; el.append(line); };
+const here = location.href.split('?')[0].split('#')[0];
+const base = here.replace(/[^/]*$/, '');
+const models = {
+  astronaut: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+  kitchen: base + 'kitchen.glb',
+  'kitchen (Hebrew URL)': base.replace('ar-test/', encodeURIComponent('2026-11-25--יונה-הלוי-מטבח') + '/') + 'web_s1v1.glb',
+};
+const failed = new URLSearchParams(location.search).get('bounced');
+log('page: ' + here);
+log('user agent: ' + navigator.userAgent);
+if (failed) log('BOUNCED BACK from: ' + failed + ' (the AR app refused or is missing)', 'bad');
+function intent(file, pkg, mode, id) {
+  const fb = here + '?bounced=' + encodeURIComponent(id);
+  return 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(file) + '&mode=' + mode +
+    '#Intent;scheme=https;package=' + pkg + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(fb) + ';end;';
+}
+for (const [name, file] of Object.entries(models)) {
+  for (const [box, pkg, mode] of [['sv', 'com.google.android.googlequicksearchbox', 'ar_preferred'], ['arcore', 'com.google.ar.core', 'ar_only']]) {
+    const id = box + ': ' + name;
+    const a = document.createElement('a');
+    a.className = 'btn'; a.href = intent(file, pkg, mode, id);
+    a.innerHTML = '<b></b><span></span>'; a.firstChild.textContent = name; a.lastChild.textContent = mode;
+    a.onclick = () => log('tapped ' + id + ' at ' + new Date().toLocaleTimeString());
+    document.getElementById(box).append(a);
+  }
+}
+(async () => {
+  if (!navigator.xr) { log('WebXR: navigator.xr missing', 'bad'); }
+  else {
+    try { const ok = await navigator.xr.isSessionSupported('immersive-ar'); log('WebXR immersive-ar supported: ' + ok, ok ? 'ok' : 'bad'); }
+    catch (e) { log('WebXR check error: ' + e, 'bad'); }
+  }
+  for (const [name, url] of Object.entries(models)) {
+    try { const r = await fetch(url, { method: 'HEAD' }); log('fetch ' + name + ': HTTP ' + r.status + ', ' + (r.headers.get('content-type') || '?') + ', ' + (r.headers.get('content-length') || '?') + ' bytes', r.ok ? 'ok' : 'bad'); }
+    catch (e) { log('fetch ' + name + ': ' + e, 'bad'); }
+  }
+})();
+customElements.whenDefined('model-viewer').then(() => {
+  for (const id of ['mvA', 'mvK']) {
+    const mv = document.getElementById(id);
+    mv.addEventListener('load', () => log(id + ' loaded; canActivateAR=' + mv.canActivateAR, mv.canActivateAR ? 'ok' : 'bad'));
+    mv.addEventListener('ar-status', e => log(id + ' ar-status: ' + e.detail.status, e.detail.status === 'failed' ? 'bad' : ''));
+    mv.addEventListener('ar-tracking', e => log(id + ' ar-tracking: ' + e.detail.status));
+    mv.addEventListener('error', e => log(id + ' error: ' + JSON.stringify(e.detail || {}), 'bad'));
+  }
+});
+window.addEventListener('error', e => log('page error: ' + e.message, 'bad'));
+</script>
+</body></html>
