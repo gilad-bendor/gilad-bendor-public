@@ -25,12 +25,25 @@ model-viewer { width:100%; height:260px; background:var(--card); border:1px soli
 
 <h2>Log</h2>
 <pre id="log"></pre>
-<p><a href="#" onclick="try{localStorage.removeItem('bounces')}catch(e){};location.href=location.pathname;return false">Clear the log</a></p>
+<p><a href="#" onclick="try{localStorage.removeItem('arlog')}catch(e){};location.href=location.pathname;return false">Clear the log</a></p>
 
 <h2>A · Google app Scene Viewer (what the client page uses)</h2>
 <div class="row" id="sv"></div>
 <h2>B · ARCore Scene Viewer (AR only)</h2>
 <div class="row" id="arcore"></div>
+<h2>D · Exactly like the client page (Scene Viewer, then Quick Look)</h2>
+<p>Tap the box icon. The log shows when the page was hidden and visible again, and how long after the tap.</p>
+<model-viewer id="mvD1" src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" ar ar-modes="scene-viewer quick-look" camera-controls alt="Astronaut, client settings"></model-viewer>
+<p>↑ Astronaut · ↓ The kitchen (both with the client page's settings)</p>
+<model-viewer id="mvD2" src="kitchen.glb" ar ar-modes="scene-viewer quick-look" camera-controls alt="Kitchen, client settings"></model-viewer>
+<h2>E · Install pages (does Chrome open the Play Store?)</h2>
+<div class="row">
+<a class="btn" href="https://play.google.com/store/apps/details?id=com.google.ar.core"><b>ARCore · https link</b><span>play.google.com</span></a>
+<a class="btn" href="market://details?id=com.google.ar.core"><b>ARCore · market link</b><span>market://</span></a>
+<a class="btn" href="intent://details?id=com.google.ar.core#Intent;scheme=market;package=com.android.vending;end;"><b>ARCore · intent</b><span>Play Store app</span></a>
+<a class="btn" href="https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox"><b>Google app</b><span>(holds Scene Viewer)</span></a>
+<a class="btn" href="https://developers.google.com/ar/devices"><b>ARCore phone list</b><span>is this phone on it?</span></a>
+</div>
 <h2>C · Chrome WebXR (camera inside the browser)</h2>
 <p>Tap the box icon in the bottom-right corner of each viewer.</p>
 <model-viewer id="mvA" src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" ar ar-modes="webxr" camera-controls alt="Astronaut (Google's sample)"></model-viewer>
@@ -38,7 +51,11 @@ model-viewer { width:100%; height:260px; background:var(--card); border:1px soli
 <model-viewer id="mvK" src="kitchen.glb" ar ar-modes="webxr" ar-placement="floor" camera-controls alt="Kitchen"></model-viewer>
 </main>
 <script>
-const log = (s, cls) => { const el = document.getElementById('log'); const line = document.createElement('div'); line.textContent = s; if (cls) line.className = cls; el.append(line); };
+const show = (s, cls) => { const line = document.createElement('div'); line.textContent = s; if (cls) line.className = cls; document.getElementById('log').append(line); };
+let saved = []; try { saved = JSON.parse(localStorage.getItem('arlog') || '[]'); } catch (e) {}
+saved.forEach(([s, cls]) => show(s, cls));
+const log = (s, cls) => { s = new Date().toLocaleTimeString() + '  ' + s; show(s, cls); saved.push([s, cls]); try { localStorage.setItem('arlog', JSON.stringify(saved.slice(-200))); } catch (e) {} };
+log('--- page loaded ---');
 const here = location.href.split('?')[0].split('#')[0];
 const base = here.replace(/[^/]*$/, '');
 const models = {
@@ -46,14 +63,13 @@ const models = {
   kitchen: base + 'kitchen.glb',
   'kitchen (Hebrew URL)': base.replace('ar-test/', encodeURIComponent('2026-11-25--יונה-הלוי-מטבח') + '/') + 'web_s1v1.glb',
 };
+let tapped = 0;
+document.addEventListener('visibilitychange', () => log('page ' + document.visibilityState + (tapped ? ' – ' + ((Date.now() - tapped) / 1000).toFixed(1) + ' s after the last tap' : '')));
+addEventListener('hashchange', () => log('hash changed: ' + location.hash));
 const failed = new URLSearchParams(location.search).get('bounced');
 log('page: ' + here);
 log('user agent: ' + navigator.userAgent);
-// bounces reload the page, so keep them across reloads (this viewer only)
-let bounces = []; try { bounces = JSON.parse(localStorage.getItem('bounces') || '[]'); } catch (e) {}
-if (failed) { bounces.push(new Date().toLocaleTimeString() + ' ' + failed); try { localStorage.setItem('bounces', JSON.stringify(bounces)); } catch (e) {} history.replaceState(null, '', here); }
-for (const b of bounces) log('BOUNCED BACK: ' + b + ' (the AR app refused or is missing)', 'bad');
-if (!bounces.length) log('no bounces recorded yet');
+if (failed) { log('FALLBACK URL used after: ' + failed + ' (Android found no app for the intent)', 'bad'); history.replaceState(null, '', here); }
 function intent(file, pkg, mode, id) {
   const fb = here + '?bounced=' + encodeURIComponent(id);
   return 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(file) + '&mode=' + mode +
@@ -65,7 +81,7 @@ for (const [name, file] of Object.entries(models)) {
     const a = document.createElement('a');
     a.className = 'btn'; a.href = intent(file, pkg, mode, id);
     a.innerHTML = '<b></b><span></span>'; a.firstChild.textContent = name; a.lastChild.textContent = mode;
-    a.onclick = () => log('tapped ' + id + ' at ' + new Date().toLocaleTimeString());
+    a.onclick = () => { tapped = Date.now(); log('tapped ' + id); };
     document.getElementById(box).append(a);
   }
 }
@@ -81,11 +97,12 @@ for (const [name, file] of Object.entries(models)) {
   }
 })();
 customElements.whenDefined('model-viewer').then(() => {
-  for (const id of ['mvA', 'mvK']) {
+  for (const id of ['mvA', 'mvK', 'mvD1', 'mvD2']) {
     const mv = document.getElementById(id);
     mv.addEventListener('load', () => log(id + ' loaded; canActivateAR=' + mv.canActivateAR, mv.canActivateAR ? 'ok' : 'bad'));
     mv.addEventListener('ar-status', e => log(id + ' ar-status: ' + e.detail.status, e.detail.status === 'failed' ? 'bad' : ''));
     mv.addEventListener('ar-tracking', e => log(id + ' ar-tracking: ' + e.detail.status));
+    mv.addEventListener('click', e => { if (e.composedPath().some(n => n.id === 'default-ar-button')) { tapped = Date.now(); log(id + ' AR button tapped'); } });
     mv.addEventListener('error', e => log(id + ' error: ' + JSON.stringify(e.detail || {}), 'bad'));
   }
 });
