@@ -25,11 +25,11 @@ a { color:inherit; }
 .ar-help { margin:0; padding:10px 12px; border-top:1px solid var(--line); font-size:.9rem; }
 </style><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script></head>
 <body><main>
-<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-29 09:36</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
+<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-29 09:58</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
 <h1 dir="auto">יונה הלוי מטבח</h1>
 <h2>3D model · מודל תלת-ממדי</h2><p class="hint">Drag to turn · pinch or scroll to zoom · גררו כדי לסובב · צבטו או גללו להגדלה</p><figure class="model"><model-viewer src="web_s1v1.glb"
  camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="4000" rotation-per-second="12deg"
- camera-orbit="151deg 75deg auto" shadow-intensity="1" exposure="0.95" ar ar-modes="scene-viewer quick-look" alt="3D model">
+ camera-orbit="151deg 75deg auto" shadow-intensity="1" exposure="0.95" ar ar-modes="webxr scene-viewer quick-look" alt="3D model">
 </model-viewer>
 <p class="ar-help" hidden>The camera view (AR) didn't start. It needs Google's free app
 <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> – if the store says the phone isn't compatible, AR isn't
@@ -40,7 +40,10 @@ const arHelp = () => document.querySelectorAll('.ar-help').forEach(h => h.hidden
 addEventListener('hashchange', () => { if (location.hash === '#model-viewer-no-ar-fallback') arHelp(); });
 let arTapped = 0, arLeft = false;
 document.querySelectorAll('model-viewer').forEach(mv => {
-  mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') arHelp(); });
+  mv.addEventListener('ar-status', e => {
+    if (e.detail.status === 'failed') arHelp();
+    if (e.detail.status === 'session-started') arLeft = true;  // WebXR runs inside the page: it worked
+  });
   mv.addEventListener('click', e => {
     if (!e.composedPath().some(n => n.id === 'default-ar-button' || n.slot === 'ar-button')) return;
     arTapped = Date.now(); arLeft = false;
