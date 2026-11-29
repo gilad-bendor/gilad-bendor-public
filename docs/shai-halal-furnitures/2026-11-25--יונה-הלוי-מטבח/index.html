@@ -22,12 +22,23 @@ a { color:inherit; }
 .model model-viewer { display:block; width:100%; height:min(70vh, 620px); background:var(--card); }
 .model figcaption, .hint { padding:8px 12px; margin:0; font-size:.9rem; color:var(--muted); }
 .hint { padding:0 0 8px; }
+.ar-help { margin:0; padding:10px 12px; border-top:1px solid var(--line); font-size:.9rem; }
 </style><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script></head>
 <body><main>
-<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-29 07:37</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
+<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-29 09:31</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
 <h1 dir="auto">יונה הלוי מטבח</h1>
 <h2>3D model · מודל תלת-ממדי</h2><p class="hint">Drag to turn · pinch or scroll to zoom · גררו כדי לסובב · צבטו או גללו להגדלה</p><figure class="model"><model-viewer src="web_s1v1.glb"
  camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="4000" rotation-per-second="12deg"
- camera-orbit="151deg 75deg 80%" shadow-intensity="1" exposure="0.95" ar ar-modes="scene-viewer quick-look" alt="3D model">
-</model-viewer></figure><h2>Renders · הדמיות</h2><div class="grid"><a class="cell" href="renders/01_overview_s1v1.jpg"><img src="renders/01_overview_s1v1.jpg" alt="01 overview" loading="lazy"><span>01 overview</span></a><a class="cell" href="renders/02_cristaleira_s1v1.jpg"><img src="renders/02_cristaleira_s1v1.jpg" alt="02 cristaleira" loading="lazy"><span>02 cristaleira</span></a><a class="cell" href="renders/03_sink_s1v1.jpg"><img src="renders/03_sink_s1v1.jpg" alt="03 sink" loading="lazy"><span>03 sink</span></a><a class="cell" href="renders/04_kitchen_s1v1.jpg"><img src="renders/04_kitchen_s1v1.jpg" alt="04 kitchen" loading="lazy"><span>04 kitchen</span></a><a class="cell" href="renders/05_cutaway_s1v1.jpg"><img src="renders/05_cutaway_s1v1.jpg" alt="05 cutaway" loading="lazy"><span>05 cutaway</span></a></div><h2>Sketches · סקיצות</h2><div class="grid"><a class="cell" href="sketch.jpg"><img src="sketch.jpg" alt="sketch" loading="lazy"><span>sketch</span></a></div>
+ camera-orbit="151deg 75deg auto" shadow-intensity="1" exposure="0.95" ar ar-modes="scene-viewer quick-look" alt="3D model">
+</model-viewer>
+<p class="ar-help" hidden>The camera view (AR) didn't start. It needs Google's free app
+<a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> – if the store says the phone isn't compatible, AR isn't
+available on this phone.</p>
+<p class="ar-help" dir="rtl" hidden>תצוגת המצלמה (AR) לא נפתחה. היא צריכה את האפליקציה החינמית של גוגל
+<a href="https://play.google.com/store/apps/details?id=com.google.ar.core" dir="ltr">Google Play Services for AR</a> – אם החנות אומרת שהטלפון לא תואם, אין AR בטלפון הזה.</p></figure><script>
+const arHelp = () => document.querySelectorAll('.ar-help').forEach(h => h.hidden = false);
+addEventListener('hashchange', () => { if (location.hash === '#model-viewer-no-ar-fallback') arHelp(); });
+document.querySelectorAll('model-viewer').forEach(mv =>
+  mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') arHelp(); }));
+</script><h2>Renders · הדמיות</h2><div class="grid"><a class="cell" href="renders/01_overview_s1v1.jpg"><img src="renders/01_overview_s1v1.jpg" alt="01 overview" loading="lazy"><span>01 overview</span></a><a class="cell" href="renders/02_cristaleira_s1v1.jpg"><img src="renders/02_cristaleira_s1v1.jpg" alt="02 cristaleira" loading="lazy"><span>02 cristaleira</span></a><a class="cell" href="renders/03_sink_s1v1.jpg"><img src="renders/03_sink_s1v1.jpg" alt="03 sink" loading="lazy"><span>03 sink</span></a><a class="cell" href="renders/04_kitchen_s1v1.jpg"><img src="renders/04_kitchen_s1v1.jpg" alt="04 kitchen" loading="lazy"><span>04 kitchen</span></a><a class="cell" href="renders/05_cutaway_s1v1.jpg"><img src="renders/05_cutaway_s1v1.jpg" alt="05 cutaway" loading="lazy"><span>05 cutaway</span></a></div><h2>Sketches · סקיצות</h2><div class="grid"><a class="cell" href="sketch.jpg"><img src="sketch.jpg" alt="sketch" loading="lazy"><span>sketch</span></a></div>
 </main></body></html>
