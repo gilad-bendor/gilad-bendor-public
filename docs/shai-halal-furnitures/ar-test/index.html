@@ -21,6 +21,7 @@ model-viewer { width:100%; height:260px; background:var(--card); border:1px soli
 </style></head>
 <body><main>
 <h1>AR diagnostics</h1>
+<p>Page version: <b>2026-11-29 09:43</b></p>
 <p>Try the buttons in order. After each one, come back here. A button that bounced straight back is marked in the log. When done, screenshot the whole log and send it.</p>
 
 <h2>Log</h2>
@@ -55,7 +56,7 @@ const show = (s, cls) => { const line = document.createElement('div'); line.text
 let saved = []; try { saved = JSON.parse(localStorage.getItem('arlog') || '[]'); } catch (e) {}
 saved.forEach(([s, cls]) => show(s, cls));
 const log = (s, cls) => { s = new Date().toLocaleTimeString() + '  ' + s; show(s, cls); saved.push([s, cls]); try { localStorage.setItem('arlog', JSON.stringify(saved.slice(-200))); } catch (e) {} };
-log('--- page loaded ---');
+log('--- page loaded (version 2026-11-29 09:43) ---');
 const here = location.href.split('?')[0].split('#')[0];
 const base = here.replace(/[^/]*$/, '');
 const models = {
