@@ -25,7 +25,7 @@ a { color:inherit; }
 .ar-help { margin:0; padding:10px 12px; border-top:1px solid var(--line); font-size:.9rem; }
 </style><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script></head>
 <body><main>
-<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-29 09:31</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
+<p class="updated">Updated: <bdi dir="ltr"><time>2026-11-29 09:36</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
 <h1 dir="auto">יונה הלוי מטבח</h1>
 <h2>3D model · מודל תלת-ממדי</h2><p class="hint">Drag to turn · pinch or scroll to zoom · גררו כדי לסובב · צבטו או גללו להגדלה</p><figure class="model"><model-viewer src="web_s1v1.glb"
  camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="4000" rotation-per-second="12deg"
@@ -38,7 +38,19 @@ available on this phone.</p>
 <a href="https://play.google.com/store/apps/details?id=com.google.ar.core" dir="ltr">Google Play Services for AR</a> – אם החנות אומרת שהטלפון לא תואם, אין AR בטלפון הזה.</p></figure><script>
 const arHelp = () => document.querySelectorAll('.ar-help').forEach(h => h.hidden = false);
 addEventListener('hashchange', () => { if (location.hash === '#model-viewer-no-ar-fallback') arHelp(); });
-document.querySelectorAll('model-viewer').forEach(mv =>
-  mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') arHelp(); }));
+let arTapped = 0, arLeft = false;
+document.querySelectorAll('model-viewer').forEach(mv => {
+  mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') arHelp(); });
+  mv.addEventListener('click', e => {
+    if (!e.composedPath().some(n => n.id === 'default-ar-button' || n.slot === 'ar-button')) return;
+    arTapped = Date.now(); arLeft = false;
+    setTimeout(() => { if (!arLeft && document.visibilityState === 'visible') arHelp(); }, 4000);  // nothing opened
+  });
+});
+document.addEventListener('visibilitychange', () => {
+  if (!arTapped) return;
+  if (document.visibilityState === 'hidden') arLeft = true;
+  else if (Date.now() - arTapped < 6000) arHelp();  // AR app opened and closed at once
+});
 </script><h2>Renders · הדמיות</h2><div class="grid"><a class="cell" href="renders/01_overview_s1v1.jpg"><img src="renders/01_overview_s1v1.jpg" alt="01 overview" loading="lazy"><span>01 overview</span></a><a class="cell" href="renders/02_cristaleira_s1v1.jpg"><img src="renders/02_cristaleira_s1v1.jpg" alt="02 cristaleira" loading="lazy"><span>02 cristaleira</span></a><a class="cell" href="renders/03_sink_s1v1.jpg"><img src="renders/03_sink_s1v1.jpg" alt="03 sink" loading="lazy"><span>03 sink</span></a><a class="cell" href="renders/04_kitchen_s1v1.jpg"><img src="renders/04_kitchen_s1v1.jpg" alt="04 kitchen" loading="lazy"><span>04 kitchen</span></a><a class="cell" href="renders/05_cutaway_s1v1.jpg"><img src="renders/05_cutaway_s1v1.jpg" alt="05 cutaway" loading="lazy"><span>05 cutaway</span></a></div><h2>Sketches · סקיצות</h2><div class="grid"><a class="cell" href="sketch.jpg"><img src="sketch.jpg" alt="sketch" loading="lazy"><span>sketch</span></a></div>
 </main></body></html>
