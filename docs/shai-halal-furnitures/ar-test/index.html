@@ -69,6 +69,10 @@ addEventListener('hashchange', () => log('hash changed: ' + location.hash));
 const failed = new URLSearchParams(location.search).get('bounced');
 log('page: ' + here);
 log('user agent: ' + navigator.userAgent);
+// Chrome freezes the user agent ("Android 10; K"): ask for the real model + version (Client Hints)
+navigator.userAgentData?.getHighEntropyValues(['model', 'platformVersion', 'fullVersionList'])
+  .then(h => log('phone model: ' + (h.model || '?') + ' · Android ' + (h.platformVersion || '?') + ' · ' + (h.fullVersionList || []).map(b => b.brand + ' ' + b.version).join(', ')))
+  .catch(e => log('client hints: ' + e));
 if (failed) { log('FALLBACK URL used after: ' + failed + ' (Android found no app for the intent)', 'bad'); history.replaceState(null, '', here); }
 function intent(file, pkg, mode, id) {
   const fb = here + '?bounced=' + encodeURIComponent(id);
