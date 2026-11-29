@@ -25,6 +25,7 @@ model-viewer { width:100%; height:260px; background:var(--card); border:1px soli
 
 <h2>Log</h2>
 <pre id="log"></pre>
+<p><a href="#" onclick="try{localStorage.removeItem('bounces')}catch(e){};location.href=location.pathname;return false">Clear the log</a></p>
 
 <h2>A · Google app Scene Viewer (what the client page uses)</h2>
 <div class="row" id="sv"></div>
@@ -48,7 +49,11 @@ const models = {
 const failed = new URLSearchParams(location.search).get('bounced');
 log('page: ' + here);
 log('user agent: ' + navigator.userAgent);
-if (failed) log('BOUNCED BACK from: ' + failed + ' (the AR app refused or is missing)', 'bad');
+// bounces reload the page, so keep them across reloads (this viewer only)
+let bounces = []; try { bounces = JSON.parse(localStorage.getItem('bounces') || '[]'); } catch (e) {}
+if (failed) { bounces.push(new Date().toLocaleTimeString() + ' ' + failed); try { localStorage.setItem('bounces', JSON.stringify(bounces)); } catch (e) {} history.replaceState(null, '', here); }
+for (const b of bounces) log('BOUNCED BACK: ' + b + ' (the AR app refused or is missing)', 'bad');
+if (!bounces.length) log('no bounces recorded yet');
 function intent(file, pkg, mode, id) {
   const fb = here + '?bounced=' + encodeURIComponent(id);
   return 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(file) + '&mode=' + mode +
