@@ -21,12 +21,12 @@ model-viewer { width:100%; height:260px; background:var(--card); border:1px soli
 </style></head>
 <body><main>
 <h1>AR diagnostics</h1>
-<p>Page version: <b>2026-11-29 09:43</b></p>
+<p>Page version: <b>2026-11-29 09:47</b></p>
 <p>Try the buttons in order. After each one, come back here. A button that bounced straight back is marked in the log. When done, screenshot the whole log and send it.</p>
 
 <h2>Log</h2>
 <pre id="log"></pre>
-<p><a href="#" onclick="try{localStorage.removeItem('arlog')}catch(e){};location.href=location.pathname;return false">Clear the log</a></p>
+<p><a href="#" onclick="clearLog();return false">Clear the log</a></p>
 
 <h2>A · Google app Scene Viewer (what the client page uses)</h2>
 <div class="row" id="sv"></div>
@@ -55,9 +55,12 @@ model-viewer { width:100%; height:260px; background:var(--card); border:1px soli
 const show = (s, cls) => { const line = document.createElement('div'); line.textContent = s; if (cls) line.className = cls; document.getElementById('log').append(line); };
 let saved = []; try { saved = JSON.parse(localStorage.getItem('arlog') || '[]'); } catch (e) {}
 saved.forEach(([s, cls]) => show(s, cls));
-const log = (s, cls) => { s = new Date().toLocaleTimeString() + '  ' + s; show(s, cls); saved.push([s, cls]); try { localStorage.setItem('arlog', JSON.stringify(saved.slice(-200))); } catch (e) {} };
-log('--- page loaded (version 2026-11-29 09:43) ---');
-const here = location.href.split('?')[0].split('#')[0];
+let clearing = false;  // while clearing, nothing may write the old in-memory log back
+function clearLog() { clearing = true; saved = []; try { localStorage.removeItem('arlog'); } catch (e) {} location.replace(here); }
+const log = (s, cls) => { if (clearing) return; s = new Date().toLocaleTimeString() + '  ' + s; show(s, cls); saved.push([s, cls]); try { localStorage.setItem('arlog', JSON.stringify(saved.slice(-200))); } catch (e) {} };
+log('--- page loaded (version 2026-11-29 09:47) ---');
+const hereUrl = new URL(location.href); hereUrl.hash = ''; hereUrl.searchParams.delete('bounced');
+const here = hereUrl.toString();  // keeps ?v=… so reloads skip the cache
 const base = here.replace(/[^/]*$/, '');
 const models = {
   astronaut: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
@@ -76,7 +79,7 @@ navigator.userAgentData?.getHighEntropyValues(['model', 'platformVersion', 'full
   .catch(e => log('client hints: ' + e));
 if (failed) { log('FALLBACK URL used after: ' + failed + ' (Android found no app for the intent)', 'bad'); history.replaceState(null, '', here); }
 function intent(file, pkg, mode, id) {
-  const fb = here + '?bounced=' + encodeURIComponent(id);
+  const fbUrl = new URL(here); fbUrl.searchParams.set('bounced', id); const fb = fbUrl.toString();
   return 'intent://arvr.google.com/scene-viewer/1.0?file=' + encodeURIComponent(file) + '&mode=' + mode +
     '#Intent;scheme=https;package=' + pkg + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(fb) + ';end;';
 }
