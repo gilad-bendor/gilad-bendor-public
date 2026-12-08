@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>שלמה נחומי מטבח</title>
+<style>
+:root { --bg:#f6f5f2; --fg:#1d1d1b; --muted:#6b6a66; --card:#fff; --line:#e3e1dc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151514; --fg:#eeece8; --muted:#9a9893; --card:#1f1f1d; --line:#2e2d2a; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:1200px; margin:0 auto; padding:24px 16px 64px; }
+.updated { color:var(--muted); font-size:.9rem; margin:0 0 8px; }
+h1 { margin:0 0 24px; font-size:1.8rem; }
+h2 { margin:32px 0 12px; font-size:.85rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
+.cell { display:block; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; color:inherit; text-decoration:none; }
+.cell img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; }
+.cell span { display:block; padding:8px 12px; font-size:.9rem; color:var(--muted); }
+.cell:hover { border-color:var(--muted); }
+a { color:inherit; }
+.model { margin:0 0 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.model model-viewer { display:block; width:100%; height:min(70vh, 620px); background:var(--card); }
+.model figcaption, .hint { padding:8px 12px; margin:0; font-size:.9rem; color:var(--muted); }
+.hint { padding:0 0 8px; }
+.ar-help { margin:0; padding:10px 12px; border-top:1px solid var(--line); font-size:.9rem; }
+</style><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js"></script></head>
+<body><main>
+<p class="updated">Updated: <bdi dir="ltr"><time>2026-12-08 21:35</time></bdi> (Israel time) · <bdi>עודכן</bdi></p>
+<h1 dir="auto">שלמה נחומי מטבח</h1>
+<h2>3D model · מודל תלת-ממדי</h2><p class="hint">Drag to turn · pinch or scroll to zoom · גררו כדי לסובב · צבטו או גללו להגדלה</p><figure class="model"><model-viewer src="web_s1v1.glb"
+ camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="4000" rotation-per-second="12deg"
+ camera-orbit="136deg 77deg auto" shadow-intensity="1" exposure="0.95" ar ar-modes="webxr scene-viewer quick-look" alt="3D model">
+</model-viewer>
+<p class="ar-help" hidden>The camera view (AR) didn't start. It needs Google's free app
+<a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a> – if the store says the phone isn't compatible, AR isn't
+available on this phone.</p>
+<p class="ar-help" dir="rtl" hidden>תצוגת המצלמה (AR) לא נפתחה. היא צריכה את האפליקציה החינמית של גוגל
+<a href="https://play.google.com/store/apps/details?id=com.google.ar.core" dir="ltr">Google Play Services for AR</a> – אם החנות אומרת שהטלפון לא תואם, אין AR בטלפון הזה.</p></figure><script>
+const arHelp = () => document.querySelectorAll('.ar-help').forEach(h => h.hidden = false);
+addEventListener('hashchange', () => { if (location.hash === '#model-viewer-no-ar-fallback') arHelp(); });
+let arTapped = 0, arLeft = false;
+document.querySelectorAll('model-viewer').forEach(mv => {
+  mv.addEventListener('ar-status', e => {
+    if (e.detail.status === 'failed') arHelp();
+    if (e.detail.status === 'session-started') arLeft = true;  // WebXR runs inside the page: it worked
+  });
+  mv.addEventListener('click', e => {
+    if (!e.composedPath().some(n => n.id === 'default-ar-button' || n.slot === 'ar-button')) return;
+    arTapped = Date.now(); arLeft = false;
+    setTimeout(() => { if (!arLeft && document.visibilityState === 'visible') arHelp(); }, 4000);  // nothing opened
+  });
+});
+document.addEventListener('visibilitychange', () => {
+  if (!arTapped) return;
+  if (document.visibilityState === 'hidden') arLeft = true;
+  else if (Date.now() - arTapped < 6000) arHelp();  // AR app opened and closed at once
+});
+</script><h2>Renders · הדמיות</h2><div class="grid"><a class="cell" href="renders/01_overview_s1v1.jpg"><img src="renders/01_overview_s1v1.jpg" alt="01 overview" loading="lazy"><span>01 overview</span></a><a class="cell" href="renders/02_window_s1v1.jpg"><img src="renders/02_window_s1v1.jpg" alt="02 window" loading="lazy"><span>02 window</span></a><a class="cell" href="renders/03_tall_wall_s1v1.jpg"><img src="renders/03_tall_wall_s1v1.jpg" alt="03 tall wall" loading="lazy"><span>03 tall wall</span></a><a class="cell" href="renders/04_island_s1v1.jpg"><img src="renders/04_island_s1v1.jpg" alt="04 island" loading="lazy"><span>04 island</span></a><a class="cell" href="renders/05_cutaway_s1v1.jpg"><img src="renders/05_cutaway_s1v1.jpg" alt="05 cutaway" loading="lazy"><span>05 cutaway</span></a></div><h2>Sketches · סקיצות</h2><div class="grid"><a class="cell" href="sketch.jpg"><img src="sketch.jpg" alt="sketch" loading="lazy"><span>sketch</span></a></div>
+</main></body></html>
